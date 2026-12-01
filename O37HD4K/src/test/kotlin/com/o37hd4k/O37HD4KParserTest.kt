@@ -7,6 +7,15 @@ import org.junit.Test
 class O37HD4KParserTest {
     private val base = "https://www.037hd4k.com/"
 
+    @Test fun `WebView probe returns only a valid MV18K embed`() {
+        val embed = "https://play.mv18k.com/play/film_id?src=1"
+        assertEquals(embed, Mv18Player.frameFromProbe("\"$embed\""))
+        for (result in listOf(null, "null", "{}", "malformed", "\"https://play.mv18k.com.example/play/film_id\"",
+            "\"https://play.mv18k.com/hls/n/film_id.m3u8\"")) {
+            assertNull(Mv18Player.frameFromProbe(result))
+        }
+    }
+
     @Test fun `catalog only uses main grid cards on the source website`() {
         fun card(href: String) = """
             <article class="au-card"><a class="au-card__link" href="$href">
