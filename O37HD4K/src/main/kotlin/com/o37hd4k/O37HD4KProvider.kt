@@ -2,7 +2,6 @@ package com.o37hd4k
 
 import android.content.Context
 import com.lagradost.cloudstream3.*
-import com.lagradost.cloudstream3.network.WebViewResolver
 import com.lagradost.cloudstream3.plugins.CloudstreamPlugin
 import com.lagradost.cloudstream3.plugins.Plugin
 import com.lagradost.cloudstream3.utils.*
@@ -15,10 +14,10 @@ import kotlin.coroutines.cancellation.CancellationException
 
 @CloudstreamPlugin
 class O37HD4KPlugin : Plugin() {
-    override fun load(context: Context) = registerMainAPI(O37HD4KProvider())
+    override fun load(context: Context) = registerMainAPI(O37HD4KProvider(context.applicationContext))
 }
 
-class O37HD4KProvider : MainAPI() {
+class O37HD4KProvider(private val context: Context) : MainAPI() {
     override var mainUrl = "https://www.037hd4k.com"
     override var name = "037HD4K"
     override var lang = "th"
@@ -76,14 +75,7 @@ class O37HD4KProvider : MainAPI() {
             emptyList()
         }.ifEmpty {
             // The site's own Play button creates the frame for the selected movie.
-            val request = WebViewResolver(
-                interceptUrl = Mv18Player.capture,
-                userAgent = null,
-                useOkhttp = false,
-                timeout = 8_000L,
-                script = Mv18Player.clickScript(data.toHttpUrl()),
-            ).resolveUsingWebView(data, referer = "$mainUrl/").first
-            listOfNotNull(request?.url?.toString()?.takeIf(Mv18Player::isEmbed))
+            listOfNotNull(resolveMovieFrame(context, data.toHttpUrl()))
         }
         if (frames.isEmpty()) throw ErrorLoadingException("037HD4K: ไม่พบลิงก์ตัวเล่นในหน้าเว็บ")
         for (frame in frames) {
